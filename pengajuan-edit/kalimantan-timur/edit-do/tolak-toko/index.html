@@ -1,0 +1,73 @@
+<script data-sesi-accurate="v1">/* Joe 10 Des 2026: login Accurate TIDAK diingat. Hilang saat tab/browser ditutup
+   (sessionStorage), saat halaman dimuat ulang / UPDATE, dan saat masuk dashboard dari luar; pindah halaman di dalam dashboard tetap. */
+(() => { try {
+  const jenis = ((performance.getEntriesByType("navigation") || [])[0] || {}).type || "";
+  let dariLuar = true; try { dariLuar = !document.referrer || new URL(document.referrer).origin !== location.origin; } catch (e) { dariLuar = true; }
+  localStorage.removeItem("pindah_sesi");
+  if (jenis === "reload" || (jenis === "navigate" && dariLuar)) sessionStorage.removeItem("pindah_sesi");
+} catch (e) { /* browser tanpa penyimpanan: tidak apa */ } })();
+</script><script data-svarna-theme="v1">/* JINI: satu-satunya fungsi tambahan adalah preferensi tema. */
+(() => {
+  if (window.__svarnaThemeInstalled) return;
+  window.__svarnaThemeInstalled = true;
+  const key = 'svarna-dashboard-theme';
+  const root = document.documentElement;
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  let choice = null;
+  try { const saved = localStorage.getItem(key); if (saved === 'light' || saved === 'dark') choice = saved; } catch (_) {}
+  let button;
+  function apply(value) {
+    root.dataset.theme = value;
+    root.dataset.svarnaTheme = value;
+    if (button) {
+      const label = value === 'dark' ? 'TEMA TERANG' : 'TEMA GELAP';
+      button.textContent = label;
+      button.setAttribute('aria-label', 'GANTI KE ' + label);
+      button.setAttribute('aria-pressed', String(value === 'dark'));
+    }
+  }
+  apply(choice || (media.matches ? 'dark' : 'light'));
+  media.addEventListener('change', () => { if (!choice) apply(media.matches ? 'dark' : 'light'); });
+  addEventListener('storage', event => {
+    if (event.key !== key) return;
+    choice = ['light', 'dark'].includes(event.newValue) ? event.newValue : null;
+    apply(choice || (media.matches ? 'dark' : 'light'));
+  });
+  function start() {
+    button = document.createElement('button');
+    button.id = 'svarna-theme-toggle'; button.type = 'button';
+    button.addEventListener('click', () => {
+      choice = root.dataset.svarnaTheme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(key, choice); } catch (_) {}
+      apply(choice);
+    });
+    apply(root.dataset.svarnaTheme);
+    const visible = node => node && node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden';
+    let ownBar = null;
+    function mount() {
+      const gate = [...document.querySelectorAll('#gerbang,#masuk')].find(visible);
+      const top = [...document.querySelectorAll('.atas .kanan,.atas .bungkus,header.top .controls,header.top')].find(visible);
+      if (gate || !top) {
+        const host = gate || document.body;
+        if (!ownBar) { ownBar = document.createElement('div'); ownBar.className = 'sv-tema-bilah'; }
+        if (ownBar.parentElement !== host) host.prepend(ownBar);
+        if (button.parentElement !== ownBar) ownBar.append(button);
+      } else {
+        if (button.parentElement !== top) top.append(button);
+        if (ownBar && ownBar.isConnected) ownBar.remove();
+      }
+    }
+    mount();
+    let pending = false;
+    new MutationObserver(() => {
+      if (pending) return; pending = true;
+      requestAnimationFrame(() => { pending = false; mount(); });
+    }).observe(document.body, {childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true}); else start();
+})();
+</script><style data-svarna-theme="awal">:root[data-svarna-theme]{--font-ui:"Aptos","Archivo Narrow","Arial Narrow",system-ui,sans-serif;--font-num:var(--font-ui);--f:var(--font-ui);--panel:var(--kartu);--fg:var(--teks);--muted:var(--redup);--line:var(--garis);--accent:var(--aksen);--accent-soft:var(--kartu2);--bar:var(--aksen-tua);--sv-red:#302024;--sv-red-hover:#3b272c;--sv-red-line:#ca7875;--sv-input:#111a22;--sv-hover:#253641;--sv-shadow:#0002;--sv-accent-fill:#294d62;--sv-accent-line:#446d85;--sv-warn:#c4a46c;--sv-heading:#b4c8d5;--bad-soft:#302024;--warn-soft:#342d21;--ok-soft:#203129;--navy:var(--bg);--hijau:var(--ok);--kuning:var(--warn);--merah:var(--bad);--abu:var(--redup);--latar-hijau:var(--ok-soft);--latar-kuning:var(--warn-soft);--latar-merah:var(--bad-soft);--latar-abu:var(--kartu2)}
+:root[data-svarna-theme="dark"]{color-scheme:dark;--bg:#11171d!important;--kartu:#18212a;--kartu2:#1e2933;--kartu-2:#1e2933;--garis:#33414d;--teks:#e6edf2;--teks2:#becbd4;--redup:#a4b3bf;--biru:#83b5ce;--aksen:#83b5ce;--aksen-tua:#294d62;--ok:#94bda5!important;--warn:#d3b47a!important;--bad:#d99b96!important}
+:root[data-svarna-theme="light"]{color-scheme:light;--bg:#f1f4f6!important;--kartu:#fff;--kartu2:#e8eef2;--kartu-2:#e8eef2;--garis:#c5d0d8;--teks:#20303d;--teks2:#405564;--redup:#526878;--biru:#32627f;--aksen:#32627f;--aksen-tua:#d8e6ee;--ok:#34634c!important;--warn:#795720!important;--bad:#984c46!important;--sv-red:#f8e7e6;--sv-red-hover:#f2d9d7;--sv-red-line:#b8544f;--sv-input:#fff;--sv-hover:#e0eaf0;--sv-shadow:#26465c0c;--sv-accent-fill:#e0ebf2;--sv-accent-line:#9eb7c8;--sv-warn:#986d26;--sv-heading:#405f72;--bad-soft:#f8e7e6;--warn-soft:#f7efdf;--ok-soft:#e7f1eb;--st-baik:#427552;--st-waspada:#916a1d;--st-kritis:#b8544f;--st-info:#32627f}
+:root[data-svarna-theme]{--panel:var(--kartu)!important;--fg:var(--teks)!important;--muted:var(--redup)!important;--line:var(--garis)!important;--accent:var(--aksen)!important;--accent-soft:var(--kartu2)!important;--bar:var(--aksen-tua)!important}
+html[data-svarna-theme] body{background:var(--bg)!important;color:var(--teks)!important}</style><!DOCTYPE html><meta charset="utf-8"><title>Edit pengiriman pesanan (DO)</title><meta http-equiv="refresh" content="0;url=../"><script>location.replace("../" + location.search + location.hash)</script><a href="../">Buka edit pengiriman pesanan (DO)</a>
